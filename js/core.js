@@ -866,7 +866,8 @@ function manageAutoSendTimer() {
                 '#typing-indicator-toggle': 'typingIndicatorEnabled',
                 '#read-no-reply-toggle': 'allowReadNoReply',
                 '#emoji-mix-toggle': 'emojiMixEnabled',
-                '#auto-send-toggle': 'autoSendEnabled'
+                '#auto-send-toggle': 'autoSendEnabled',
+                '#spell-card-toggle': 'spellCardEnabled'
             };
             for (const [sel, prop] of Object.entries(_pillSyncMap)) {
                 const el = document.querySelector(sel);
@@ -879,7 +880,34 @@ function manageAutoSendTimer() {
             if (_immToggle) _immToggle.classList.toggle('active', document.body.classList.contains('immersive-mode'));
 
             renderMessages();
+            updateSpellCardBtn();
         };
+
+        function updateSpellCardBtn() {
+            const spellCardBtn = document.getElementById('spell-card-btn');
+            if (spellCardBtn) {
+                spellCardBtn.style.display = settings.spellCardEnabled && customReplies && customReplies.length > 0 ? 'flex' : 'none';
+            }
+        }
+
+        function generateSpellCard() {
+            if (!settings.spellCardEnabled) {
+                showNotification('请先在聊天设置中开启拼字卡功能', 'info');
+                return null;
+            }
+            if (!customReplies || customReplies.length === 0) {
+                showNotification('字卡回复库为空，请先添加字卡', 'warning');
+                return null;
+            }
+            const count = Math.max(1, Math.min(10, settings.spellCardCount || 3));
+            const shuffled = [...customReplies].sort(() => Math.random() - 0.5);
+            const selected = shuffled.slice(0, count);
+            const sentence = selected.map(r => r.split('|')[0] || r).join('');
+            return sentence;
+        }
+
+        window.generateSpellCard = generateSpellCard;
+        window.updateSpellCardBtn = updateSpellCardBtn;
 
         const updateAvatar = (element, src) => {
             if (src) element.innerHTML = `<img src="${src}" alt="avatar">`; else element.innerHTML = `<i class="fas fa-user"></i>`;

@@ -1187,11 +1187,11 @@
             background-color: var(--send-btn-bg, var(--accent-color-dark));
         }
 
-        .coin-btn, .batch-btn, .continue-btn, .attachment-btn, .poke-btn, .combo-btn {
+        .coin-btn, .batch-btn, .continue-btn, .attachment-btn, .poke-btn, .combo-btn, .spell-card-btn {
             background-color: var(--toolbar-btn-bg, var(--message-received-bg));
             color: var(--toolbar-btn-color, var(--text-secondary));
         }
-        .attachment-btn:hover, .continue-btn:hover, .batch-btn:hover, .coin-btn:hover, .poke-btn:hover, .combo-btn:hover {
+        .attachment-btn:hover, .continue-btn:hover, .batch-btn:hover, .coin-btn:hover, .poke-btn:hover, .combo-btn:hover, .spell-card-btn:hover {
             color: var(--text-primary);
         }
 

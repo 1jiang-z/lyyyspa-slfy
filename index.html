@@ -341,6 +341,9 @@
     <button class="combo-btn input-btn collapse-hideable" id="combo-btn" title="表情 & 拍一拍">
         <i class="fas fa-laugh-beam"></i>
     </button>
+    <button class="spell-card-btn input-btn collapse-hideable" id="spell-card-btn" title="拼字卡" style="display:none;">
+        <i class="fas fa-puzzle-piece"></i>
+    </button>
 
     <textarea class="message-input" id="message-input" placeholder="" rows="1"></textarea>
     
@@ -1104,6 +1107,18 @@
                             <span class="setting-pill-icon"><i class="fas fa-keyboard"></i></span>
                             <span class="setting-pill-label">正在输入</span>
                             <div class="setting-pill-switch"><div class="setting-pill-knob"></div></div>
+                        </div>
+                        <div class="setting-pill-row" id="spell-card-toggle">
+                            <span class="setting-pill-icon"><i class="fas fa-puzzle-piece"></i></span>
+                            <span class="setting-pill-label">拼字卡回复</span>
+                            <div class="setting-pill-switch"><div class="setting-pill-knob"></div></div>
+                        </div>
+                        <div id="spell-card-settings" style="display:none;padding:12px 14px;border-top:1px solid var(--border-color);">
+                            <div class="cs-slider-row">
+                                <span class="cs-slider-label">字卡数量</span>
+                                <input type="range" min="1" max="10" step="1" value="3" class="font-size-slider" id="spell-card-count-slider">
+                                <span class="cs-slider-val" id="spell-card-count-value">3张</span>
+                            </div>
                         </div>
                     </div>
 

@@ -434,7 +434,8 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
         '#read-receipts-toggle': { prop: 'readReceiptsEnabled', name: '已读回执' },
         '#typing-indicator-toggle': { prop: 'typingIndicatorEnabled', name: '正在输入' },
         '#read-no-reply-toggle': { prop: 'allowReadNoReply', name: '已读不回' },
-        '#emoji-mix-toggle': { prop: 'emojiMixEnabled', name: '表情消息' }
+        '#emoji-mix-toggle': { prop: 'emojiMixEnabled', name: '表情消息' },
+        '#spell-card-toggle': { prop: 'spellCardEnabled', name: '拼字卡回复' }
     };
     for (const [selector, { prop }] of Object.entries(toggleSyncMap)) {
         const el = document.querySelector(selector);
@@ -444,6 +445,13 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
     const svSlider = document.getElementById('sound-volume-slider');
     const svVal = document.getElementById('sound-volume-value');
     if (svSlider) { svSlider.value = Math.round((settings.soundVolume || 0.15) * 100); if (svVal) svVal.textContent = svSlider.value + '%'; }
+    
+    const scSlider = document.getElementById('spell-card-count-slider');
+    const scVal = document.getElementById('spell-card-count-value');
+    const scSettings = document.getElementById('spell-card-settings');
+    if (scSlider) { scSlider.value = settings.spellCardCount || 3; if (scVal) scVal.textContent = `${scSlider.value}张`; }
+    if (scSettings) { scSettings.style.display = settings.spellCardEnabled ? 'block' : 'none'; }
+    
     const legacyCustom = (settings.customSoundUrl || '').trim();
 
     const setSelect = (id, val) => {
@@ -1060,7 +1068,8 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
                 '#typing-indicator-toggle': {
                     prop: 'typingIndicatorEnabled', name: '正在输入'},
                     '#read-no-reply-toggle': { prop: 'allowReadNoReply', name: '已读不回' },
-                    '#emoji-mix-toggle': { prop: 'emojiMixEnabled', name: '表情混入消息' }
+                    '#emoji-mix-toggle': { prop: 'emojiMixEnabled', name: '表情混入消息' },
+                    '#spell-card-toggle': { prop: 'spellCardEnabled', name: '拼字卡回复' }
 };
 
             for (const [selector, {
@@ -1080,6 +1089,53 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
                     element.classList.toggle('active', !!settings[prop]);
                     if (prop !== 'soundEnabled') renderMessages(true);
                     showNotification(`${name}已${settings[prop] ? '开启': '关闭'}`, 'success');
+                });
+            }
+
+            const spellCardToggle = document.getElementById('spell-card-toggle');
+            const spellCardSettings = document.getElementById('spell-card-settings');
+            const spellCardCountSlider = document.getElementById('spell-card-count-slider');
+            const spellCardCountValue = document.getElementById('spell-card-count-value');
+            
+            if (spellCardToggle) {
+                spellCardToggle.classList.toggle('active', !!settings.spellCardEnabled);
+                if (spellCardSettings) {
+                    spellCardSettings.style.display = settings.spellCardEnabled ? 'block' : 'none';
+                }
+                spellCardToggle.addEventListener('click', () => {
+                    settings.spellCardEnabled = !settings.spellCardEnabled;
+                    throttledSaveData();
+                    updateUI();
+                    spellCardToggle.classList.toggle('active', !!settings.spellCardEnabled);
+                    if (spellCardSettings) {
+                        spellCardSettings.style.display = settings.spellCardEnabled ? 'block' : 'none';
+                    }
+                    showNotification(`拼字卡回复已${settings.spellCardEnabled ? '开启' : '关闭'}`, 'success');
+                });
+            }
+
+            if (spellCardCountSlider) {
+                spellCardCountSlider.value = settings.spellCardCount || 3;
+                if (spellCardCountValue) {
+                    spellCardCountValue.textContent = `${spellCardCountSlider.value}张`;
+                }
+                spellCardCountSlider.addEventListener('input', (e) => {
+                    settings.spellCardCount = parseInt(e.target.value, 10);
+                    if (spellCardCountValue) {
+                        spellCardCountValue.textContent = `${e.target.value}张`;
+                    }
+                });
+                spellCardCountSlider.addEventListener('change', throttledSaveData);
+            }
+
+            const spellCardBtn = document.getElementById('spell-card-btn');
+            if (spellCardBtn) {
+                spellCardBtn.addEventListener('click', () => {
+                    const sentence = generateSpellCard();
+                    if (sentence) {
+                        DOMElements.messageInput.value = sentence;
+                        DOMElements.messageInput.focus();
+                    }
                 });
             }
 
